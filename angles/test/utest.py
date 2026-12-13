@@ -135,6 +135,20 @@ class TestAngles(unittest.TestCase):
         self.assertTrue(result)
         self.assertAlmostEqual(shortest_angle, 0.000493)
 
+    def test_largeLimitsRoundoff(self):
+        distance = shortest_angular_distance_with_large_limits
+        lo, hi = 0.523599, 5.75959
+        for start, target, left, right in [(hi, lo, lo, hi),
+                                           (-hi, -lo, -hi, -lo),
+                                           (0.3, 0.1, 0.1, 7.0)]:
+            valid, delta = distance(start, target, left, right)
+            self.assertTrue(valid)
+            self.assertAlmostEqual(delta, target - start, delta=1e-14)
+            self.assertTrue(left <= start + delta <= right)
+
+        self.assertFalse(distance(hi, lo - 1e-12, lo, hi)[0])
+        self.assertFalse(distance(hi + 1e-12, lo, lo, hi)[0])
+
     def test_normalize_angle_positive(self):
         self.assertAlmostEqual(0, normalize_angle_positive(0))
         self.assertAlmostEqual(pi, normalize_angle_positive(pi))

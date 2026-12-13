@@ -32,7 +32,7 @@
 #  POSSIBILITY OF SUCH DAMAGE.
 #********************************************************************/
 
-from math import fmod, pi, fabs
+from math import fmod, pi, fabs, nextafter
 
 def normalize_angle_positive(angle):
     """ Normalizes the angle to be 0 to 2*pi
@@ -226,6 +226,16 @@ def shortest_angular_distance_with_large_limits(from_angle, to_angle, left_limit
         # we can move in this direction: return success if the "from" angle is inside limits
         valid_flag = left_limit <= from_angle and from_angle <= right_limit
         return valid_flag, delta
+
+    # Within one turn the direct move is one of the two candidates.
+    # Normalization or adding the delta back can round a limit out of
+    # bounds. Use the original target and round the step inward if needed.
+    direct = to_angle - from_angle
+    if (left_limit <= from_angle <= right_limit and
+            left_limit <= to_angle <= right_limit and fabs(direct) < 2 * pi):
+        if not left_limit <= from_angle + direct <= right_limit:
+            direct = nextafter(direct, 0.0)
+        return True, direct
 
     # delta is not ok, try to move in the other direction (using its complement)
     to2 = from_angle + delta_2pi

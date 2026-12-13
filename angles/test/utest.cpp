@@ -108,6 +108,29 @@ TEST(Angles, shortestDistanceWithLargeLimits)
 }
 
 
+TEST(Angles, largeLimitsRoundoff)
+{
+  double delta;
+  const double lo = 0.523599, hi = 5.75959;
+  // The short way crosses a limit. Reconstructing the other endpoint
+  // as hi + (lo - hi) rounds just below lo.
+  ASSERT_TRUE(angles::shortest_angular_distance_with_large_limits(hi, lo, lo, hi, delta));
+  EXPECT_NEAR(delta, lo - hi, 1e-14);
+  EXPECT_GE(hi + delta, lo);
+  ASSERT_TRUE(angles::shortest_angular_distance_with_large_limits(-hi, -lo, -hi, -lo, delta));
+  EXPECT_NEAR(delta, hi - lo, 1e-14);
+  EXPECT_LE(-hi + delta, -lo);
+
+  // Rounding the short way out of bounds must not cause a long turn.
+  ASSERT_TRUE(angles::shortest_angular_distance_with_large_limits(0.3, 0.1, 0.1, 7.0, delta));
+  EXPECT_NEAR(delta, -0.2, 1e-14);
+  EXPECT_GE(0.3 + delta, 0.1);
+
+  EXPECT_FALSE(angles::shortest_angular_distance_with_large_limits(hi, lo - 1e-12, lo, hi, delta));
+  EXPECT_FALSE(angles::shortest_angular_distance_with_large_limits(hi + 1e-12, lo, lo, hi, delta));
+}
+
+
 TEST(Angles, from_degrees)
 {
   double epsilon = 1e-9;
