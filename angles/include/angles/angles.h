@@ -259,6 +259,18 @@ namespace angles
       return left_limit <= from && from <= right_limit;
     }
 
+    // Within one turn the direct move is one of the two candidates.
+    // Normalization or adding the delta back can round a limit out of
+    // bounds. Use the original target and round the step inward if needed.
+    const double direct = to - from;
+    if(left_limit <= from && from <= right_limit &&
+       left_limit <= to && to <= right_limit && std::fabs(direct) < 2 * M_PI) {
+      shortest_angle = direct;
+      if(from + direct < left_limit || from + direct > right_limit)
+        shortest_angle = std::nextafter(direct, 0.0);
+      return true;
+    }
+
     // delta is not ok, try to move in the other direction (using its complement)
     to2 = from + delta_2pi;
     if(left_limit <= to2 && to2 <= right_limit) {
